@@ -1,3 +1,4 @@
+from botocore.config import Config
 import os
 import uuid
 import boto3
@@ -17,7 +18,16 @@ ALLOWED_EXTENSIONS = {
 }
 
 def s3_client():
-    return boto3.client("s3", region_name=current_app.config.get("AWS_REGION"))
+    region = current_app.config.get("AWS_REGION") or "eu-west-1"
+    return boto3.client(
+        "s3",
+        region_name=region,
+        endpoint_url=f"https://s3.{region}.amazonaws.com",
+        config=Config(
+            signature_version="s3v4",
+            s3={"addressing_style": "virtual"}
+        )
+    )
 
 def s3_enabled():
     return bool(current_app.config.get("S3_BUCKET"))
